@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plant Sitter | Smart Pot — Your Plants' Personal Assistant</title>
+  <meta name="description" content="Smart tools for worry-free plant care. Plant Sitter Smart Pot monitors soil moisture, waters automatically from a built-in reservoir, and emails you only at first connection or when water is low.">
+
+  <!-- Google Fonts: Syne, Space Grotesk & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              dark: '#3B5129',
+              sage: '#9AAB65',
+              peach: '#FBD4AD',
+              sky: '#99D3FB',
+              berry: '#AA353E',
+              cream: '#FAF8F5',
+            },
+          },
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            logo: ['Syne', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-gentle-float {
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+
+    .water-level-transition {
+      transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1), y 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes dropletFall {
+      0% { transform: translateY(0px); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translateY(18px); opacity: 0; }
+    }
+
+    .droplet-active {
+      animation: dropletFall 0.85s ease-in infinite;
+    }
+
+    .blog-article-content p {
+      margin: 0 0 1rem;
+      line-height: 1.85;
+      font-size: 0.96rem;
+    }
+    .blog-article-content h3 {
+      margin: 1.8rem 0 0.75rem;
+      color: #3B5129;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .blog-article-content h4 {
+      margin: 1.25rem 0 0.5rem;
+      color: #3B5129;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .blog-article-content ol {
+      list-style: decimal;
+      padding-left: 1.5rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+    .blog-article-content li {
+      margin: 0.45rem 0;
+      line-height: 1.75;
+    }
+    .blog-article-content a {
+      color: #AA353E;
+      text-decoration: underline;
+      overflow-wrap: anywhere;
+    }
+    .blog-article-content .article-note {
+      background: #FAF8F5;
+      border-left: 4px solid #9AAB65;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      margin: 1.25rem 0;
+      font-size: 0.9rem;
+    }
+    .blog-article-image-wrap {
+      width: 100%;
+      margin: 1.25rem auto;
+      text-align: center;
+    }
+    .blog-article-image {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: min(100%, 760px);
+      max-height: none;
+      object-fit: contain;
+      margin: 0 auto;
+      border-radius: 1rem;
+      border: 1px solid #e7e5e4;
+      background: #FAF8F5;
+    }
+    .blog-inline-image-wrap {
+      width: 100%;
+      margin: 1.25rem auto;
+      text-align: center;
+    }
+    .blog-inline-image {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: none;
+      object-fit: contain;
+      margin: 0 auto;
+      border-radius: 1rem;
+      border: 1px solid #e7e5e4;
+    }
+    .blog-inline-image-wrap figcaption {
+      font-size: 0.75rem;
+      color: #78716c;
+      margin-top: 0.45rem;
+    }
+    .blog-article-content .photo-source {
+      text-align: center;
+      margin: -0.65rem 0 1.4rem;
+    }
+    .blog-article-content .photo-source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 9999px;
+      background: #FAF8F5;
+      border: 1px solid #e7e5e4;
+      color: #3B5129 !important;
+      text-decoration: none !important;
+      font-size: 0.75rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .blog-article-content .photo-source-link:hover {
+      background: #9AAB65;
+      color: white !important;
+      border-color: #9AAB65;
+    }
+    .blog-article-image-wrap figcaption {
+      font-size: 0.75rem;
+      color: #78716c;
+      margin-top: 0.45rem;
+    }
+
+  </style>
+</head>
+<body class="bg-brand-cream text-stone-800 font-sans antialiased selection:bg-brand-sage selection:text-white">
+
+  <!-- Top Student Project Disclosure Bar -->
+  <div class="bg-brand-dark text-brand-peach text-xs sm:text-sm py-2.5 px-4 text-center font-medium">
+    <span>University Student Project — Digital Marketing &amp; Social Media (Winter 2026/2027) • </span>
+    <button type="button" onclick="openModal('gdpr-modal')" class="underline hover:text-white transition">
+      Privacy &amp; Cookie Settings
+    </button>
+  </div>
+
+  <!-- Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 gap-4">
+
+        <!-- Brand Logo (logo.jpg with SVG fallback) -->
+        <a href="#home" onclick="switchView('all')" class="flex items-center gap-3 group shrink-0">
+          <div class="w-20 h-10 rounded-2xl bg-white border-2 border-brand-dark/20 flex items-center justify-center overflow-hidden shadow-sm group-hover:scale-105 transition-transform">
+            <img
+              src="logo.jpg"
+              alt="Plant Sitter Logo"
+              class="w-full h-full object-contain p-1"
+              onerror="handleLogoFallback(this)"
+            >
+            <svg id="logo-svg-fallback" class="hidden w-8 h-8" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M19 13C19 7.5 23.5 4 29 5C28 10.5 24 14 19 13Z" fill="#9AAB65"/>
+              <path d="M18 14C15 9.5 10.5 8 7 10C9.5 14 13.5 15.5 18 14Z" fill="#3B5129"/>
+              <path d="M18 14C13 18 10 22 10 26.5C10 31 13.6 34 18 34C22.4 34 26 31 26 26.5C26 22 23 18 18 14Z" stroke="#99D3FB" stroke-width="2.6" fill="#99D3FB" fill-opacity="0.22"/>
+              <path d="M14.5 22.5C13.5 21 12.5 20.5 11.5 21C12 22.5 13 23.5 14.5 22.5Z" fill="#AA353E"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-logo font-extrabold text-xl sm:text-2xl tracking-tight text-brand-dark block leading-none">PLANT SITTER</span>
+            <span class="text-[11px] font-bold tracking-wider uppercase text-brand-sage">Smart Pot</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Primary Navigation">
+          <a href="#home" onclick="switchView('all')" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:text-brand-dark hover:bg-brand-peach/35 transition">Home</a>
+          <a href="#features" onclick="switchView('all')" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:text-brand-dark hover:bg-brand-peach/35 transition">How It Works</a>
+          <a href="#product-page" onclick="switchView('product')" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:text-brand-dark hover:bg-brand-peach/35 transition">Product &amp; Sizes</a>
+          <a href="#blog" onclick="switchView('all')" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:text-brand-dark hover:bg-brand-peach/35 transition">Plant Care Blog</a>
+          <a href="#social-compliance" onclick="switchView('all')" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-stone-700 hover:text-brand-dark hover:bg-brand-peach/35 transition">Social &amp; GDPR</a>
+        </nav>
+
+        <!-- Desktop CTA -->
+        <div class="hidden sm:flex items-center gap-3 shrink-0">
+          <button type="button" onclick="openOrderModal('Smart Pot Standard', 45)" class="bg-brand-dark hover:bg-brand-berry text-white font-semibold text-sm px-5 py-3 rounded-2xl shadow-md hover:shadow-lg transition">
+            Pre-Order Now
+          </button>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl text-brand-dark hover:bg-brand-peach/40 transition" aria-label="Toggle Navigation Menu" aria-expanded="false">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-stone-200 px-4 pt-3 pb-5 space-y-2 shadow-lg">
+      <a href="#home" onclick="closeMobileMenu(); switchView('all')" class="block px-4 py-3 rounded-xl text-base font-semibold text-stone-800 hover:bg-brand-peach/30">Home</a>
+      <a href="#features" onclick="closeMobileMenu(); switchView('all')" class="block px-4 py-3 rounded-xl text-base font-semibold text-stone-800 hover:bg-brand-peach/30">How It Works</a>
+      <a href="#product-page" onclick="closeMobileMenu(); switchView('product')" class="block px-4 py-3 rounded-xl text-base font-semibold text-stone-800 hover:bg-brand-peach/30">Product &amp; Sizes</a>
+      <a href="#blog" onclick="closeMobileMenu(); switchView('all')" class="block px-4 py-3 rounded-xl text-base font-semibold text-stone-800 hover:bg-brand-peach/30">Plant Care Blog</a>
+      <a href="#social-compliance" onclick="closeMobileMenu(); switchView('all')" class="block px-4 py-3 rounded-xl text-base font-semibold text-stone-800 hover:bg-brand-peach/30">Social &amp; GDPR</a>
+      <div class="pt-2">
+        <button type="button" onclick="closeMobileMenu(); openOrderModal('Smart Pot Standard', 45)" class="w-full bg-brand-dark hover:bg-brand-berry text-white font-semibold py-3.5 rounded-2xl shadow-md transition">
+          Pre-Order Smart Pot ($45)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Optional View Filter Banner -->
+  <div id="view-banner" class="hidden bg-brand-sky/30 border-b border-brand-sky py-2.5 px-4 text-center text-sm text-brand-dark font-medium">
+    <span>Viewing Dedicated Product &amp; Sizes Section. </span>
+    <button type="button" onclick="switchView('all')" class="underline font-bold hover:text-brand-berry ml-1">Show Full Website</button>
+  </div>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="home" class="home-section relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24">
+    <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-peach/50 rounded-full blur-3xl -z-10"></div>
+    <div class="absolute top-40 -left-24 w-80 h-80 bg-brand-sage/25 rounded-full blur-3xl -z-10"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+        <!-- Left Column: Brand Messaging, Values & Actions -->
+        <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-peach/65 text-brand-dark text-xs sm:text-sm font-bold tracking-wide">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-dark"></span>
+            <span>"Smart tools for worry-free plant care."</span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-brand-dark leading-[1.1] tracking-tight">
+            Your plants' <span class="text-brand-sage underline decoration-brand-peach decoration-8 underline-offset-4">personal assistant</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-stone-600 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            Meet the <strong>Plant Sitter Smart Pot</strong>—an all-in-one self-watering planter with built-in soil moisture sensors and an integrated water reservoir. Emails are sent <strong>only</strong> on <strong>first connection</strong> and when the <strong>water tank drops below critical level</strong>.
+          </p>
+
+          <!-- 3 Core Values -->
+          <div class="flex flex-wrap justify-center lg:justify-start gap-2.5 pt-1">
+            <span class="px-3.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm font-semibold text-brand-dark shadow-sm">Timesaving</span>
+            <span class="px-3.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm font-semibold text-brand-dark shadow-sm">Water-saving</span>
+            <span class="px-3.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm font-semibold text-brand-dark shadow-sm">Longevity</span>
+          </div>
+
+          <!-- Hero CTAs -->
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+            <a href="#product-page" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-brand-dark hover:bg-brand-berry text-white font-bold text-base shadow-lg hover:shadow-xl transition text-center">
+              Explore Sizes &amp; Pricing
+            </a>
+            <a href="#simulator-section" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white hover:bg-brand-peach/40 text-brand-dark border-2 border-brand-dark/15 font-bold text-base transition text-center">
+              Try Sensor Simulator
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Product Photo Card -->
+        <div class="lg:col-span-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-stone-200/80 space-y-4">
+            <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-brand-sage">Product Showcase</span>
+                <h2 class="font-display text-lg sm:text-xl font-bold text-brand-dark">
+                  Plant Sitter Smart Pot
+                </h2>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-brand-peach/65 text-brand-dark">
+                Mini • Standard • Large
+              </span>
+            </div>
+
+            <div class="relative rounded-2xl overflow-hidden bg-brand-cream border border-stone-200/80 aspect-[16/11] flex items-center justify-center">
+              <img
+                src="product.jpg"
+                alt="Plant Sitter Smart Pot product photo"
+                class="w-full h-full object-cover"
+                onerror="handleProductPhotoFallback(this)"
+              >
+              <!-- Clean Fallback when product.jpg is not present locally -->
+              <div id="product-photo-fallback" class="hidden w-full h-full p-6 flex-col items-center justify-center text-center bg-gradient-to-br from-brand-cream via-brand-peach/25 to-brand-sage/20">
+                <svg class="w-28 h-32 mb-3 animate-gentle-float" viewBox="0 0 180 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M90 85C90 50 118 26 142 34C137 62 114 85 90 85Z" fill="#3B5129"/>
+                  <path d="M90 88C90 50 58 24 34 36C41 65 66 88 90 88Z" fill="#9AAB65"/>
+                  <path d="M38 88H142L129 178C127.8 186 121 192 113 192H67C59 192 52.2 186 51 178L38 88Z" fill="#FBD4AD" stroke="#3B5129" stroke-width="3"/>
+                  <rect x="44" y="94" width="92" height="32" rx="6" fill="#5C4033"/>
+                  <rect x="54" y="136" width="72" height="44" rx="10" fill="#E6F4FE" stroke="#3B5129" stroke-width="2"/>
+                  <rect x="56" y="146" width="68" height="32" rx="8" fill="#99D3FB"/>
+                </svg>
+                <p class="font-display text-base font-bold text-brand-dark">Plant Sitter Smart Pot (product.jpg)</p>
+                <p class="text-xs text-stone-600 max-w-sm mt-1">
+                  Place <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-stone-200">product.jpg</code> next to <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-stone-200">index.html</code> to display your product photo here.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-brand-cream rounded-2xl p-4 border border-stone-200/70">
+              <div>
+                <p class="text-xs font-bold text-brand-dark">Integrated Reservoir + Soil Moisture Sensing</p>
+                <p class="text-xs text-stone-600">Emails sent only on first connection and when water level is low.</p>
+              </div>
+              <a href="#simulator-section" class="px-4 py-2.5 rounded-xl bg-brand-sage/25 hover:bg-brand-sage text-brand-dark text-xs font-bold transition shrink-0 text-center">
+                Test Simulator Below ↓
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DEDICATED SMART POT SENSOR SIMULATOR SECTION ==================== -->
+  <section id="simulator-section" class="home-section py-16 lg:py-24 bg-brand-cream border-t border-stone-200/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-sage">Interactive Telemetry Demo</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-brand-dark mt-2">
+          CHECK HOW I WORK 
+        </h2>
+        <p class="text-stone-600 mt-2 text-sm sm:text-base">
+          Test how Plant Sitter handles first connection, silent automatic watering, and low-water email alerts.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-stone-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-4 mb-6">
+          <span class="text-xs font-semibold text-stone-500">Real-time telemetry &amp; email logic preview</span>
+          <span id="sim-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-brand-sage/25 text-brand-dark self-start sm:self-auto">
+            ● Ready &amp; Balanced
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
+          <!-- Pot Cutaway SVG -->
+          <div class="flex flex-col items-center justify-center bg-brand-cream rounded-2xl p-4 border border-stone-100">
+            <svg class="w-44 h-52 animate-gentle-float" viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plant Sitter Smart Pot cutaway illustration">
+              <path d="M110 110C110 65 145 35 175 45C170 80 140 110 110 110Z" fill="#3B5129"/>
+              <path d="M110 115C110 65 70 30 40 45C48 82 80 115 110 115Z" fill="#9AAB65"/>
+              <path d="M110 105C95 60 105 20 115 15C128 35 125 75 110 105Z" fill="#4E6B37"/>
+
+              <path d="M45 115H175L160 235C158.5 245 150 252 140 252H80C70 252 61.5 245 60 235L45 115Z" fill="#FBD4AD" stroke="#3B5129" stroke-width="3"/>
+              <rect x="52" y="122" width="116" height="48" rx="8" fill="#5C4033"/>
+
+              <rect x="82" y="110" width="8" height="52" rx="4" fill="#3B5129"/>
+              <circle cx="86" cy="112" r="5" fill="#99D3FB"/>
+
+              <rect x="64" y="178" width="92" height="62" rx="12" fill="#E6F4FE" stroke="#3B5129" stroke-width="2"/>
+              <rect id="svg-water-rect" x="66" y="190" width="88" height="48" rx="10" fill="#99D3FB" class="water-level-transition"/>
+
+              <path d="M135 232V150H115" stroke="#3B5129" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle id="svg-water-drop" cx="115" cy="158" r="4" fill="#99D3FB" class="opacity-0"/>
+
+              <text x="110" y="214" text-anchor="middle" fill="#3B5129" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="11">RESERVOIR</text>
+            </svg>
+          </div>
+
+          <!-- Metrics & Email Box -->
+          <div class="space-y-4">
+            <div class="bg-brand-cream p-3.5 rounded-2xl border border-stone-100">
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-stone-600">Soil Moisture</span>
+                <span id="moisture-val" class="text-brand-dark">68% (Optimal)</span>
+              </div>
+              <div class="w-full bg-stone-200 rounded-full h-2.5 overflow-hidden">
+                <div id="moisture-bar" class="bg-brand-sage h-2.5 rounded-full transition-all duration-500" style="width: 68%"></div>
+              </div>
+            </div>
+
+            <div class="bg-brand-cream p-3.5 rounded-2xl border border-stone-100">
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-stone-600">Water Reservoir</span>
+                <span id="tank-val" class="text-brand-dark">80% Full</span>
+              </div>
+              <div class="w-full bg-stone-200 rounded-full h-2.5 overflow-hidden">
+                <div id="tank-bar" class="bg-brand-sky h-2.5 rounded-full transition-all duration-500" style="width: 80%"></div>
+              </div>
+            </div>
+
+            <div id="email-alert-box" class="bg-brand-peach/35 border border-brand-peach p-3.5 rounded-2xl text-xs text-brand-dark">
+              <div class="font-bold mb-1">Email Notification Status:</div>
+              <p id="email-alert-text" class="text-stone-700 leading-snug">
+                No email sent. Emails are sent <strong>only</strong> on <strong>First Connection</strong> or when the <strong>Water Tank is below critical level</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Required Simulator State Buttons -->
+        <div class="mt-6 pt-4 border-t border-stone-100">
+          <p class="text-xs font-semibold text-stone-500 mb-2.5">Simulate Smart Pot state:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" onclick="simulateFirstConnection()" class="px-3.5 py-2.5 rounded-xl bg-brand-sky/35 hover:bg-brand-sky text-brand-dark text-xs font-bold transition">
+              1. First Connection
+            </button>
+            <button type="button" onclick="simulateDrySoil()" class="px-3.5 py-2.5 rounded-xl bg-brand-sage/25 hover:bg-brand-sage text-brand-dark text-xs font-bold transition">
+              2. Auto-Water (Silent)
+            </button>
+            <button type="button" onclick="simulateLowWater()" class="px-3.5 py-2.5 rounded-xl bg-brand-berry/15 hover:bg-brand-berry text-brand-berry hover:text-white text-xs font-bold transition">
+              3. Low Water
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FEATURES SECTION ==================== -->
+  <section id="features" class="home-section py-16 lg:py-24 bg-white border-y border-stone-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-berry">Friendly, Caring, Innovative &amp; Reliable</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-brand-dark mt-2">
+          Built-In Care Without Clutter or Spam
+        </h2>
+        <p class="text-stone-600 mt-3 text-base sm:text-lg">
+          Combining soil moisture monitoring, automatic watering, water-level tracking, and focused email alerts in one pot.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        <div class="bg-brand-cream rounded-3xl p-7 border border-stone-200/60">
+          <h3 class="font-display text-xl font-bold text-brand-dark mb-2">Soil Moisture Monitoring</h3>
+          <p class="text-stone-600 text-sm leading-relaxed">
+            Checks root-zone moisture continuously so plants are watered only when needed, preventing overwatering and underwatering.
+          </p>
+        </div>
+
+        <div class="bg-brand-cream rounded-3xl p-7 border border-stone-200/60">
+          <h3 class="font-display text-xl font-bold text-brand-dark mb-2">Integrated Water Reservoir</h3>
+          <p class="text-stone-600 text-sm leading-relaxed">
+            Water storage and dispenser are built right into the pot—no extra watering cans or pails sitting next to your plant.
+          </p>
+        </div>
+
+        <div class="bg-brand-cream rounded-3xl p-7 border border-stone-200/60">
+          <h3 class="font-display text-xl font-bold text-brand-dark mb-2">Focused Email Notifications</h3>
+          <p class="text-stone-600 text-sm leading-relaxed">
+            Emails are sent <strong>only</strong> upon first connection and when the water reservoir drops below critical level to refill.
+          </p>
+        </div>
+
+        <div class="bg-brand-cream rounded-3xl p-7 border border-stone-200/60">
+          <h3 class="font-display text-xl font-bold text-brand-dark mb-2">Timesaving Routine</h3>
+          <p class="text-stone-600 text-sm leading-relaxed">
+            Ideal for busy schedules, students, and one- to two-week trips away from home without relying on neighbors.
+          </p>
+        </div>
+
+        <div class="bg-brand-cream rounded-3xl p-7 border border-stone-200/60">
+          <h3 class="font-display text-xl font-bold text-brand-dark mb-2">Water-Saving Precision</h3>
+          <p class="text-stone-600 text-sm leading-relaxed">
+            Delivers measured water directly to the roots instead of guessing or wasting water through runoff.
+          </p>
+        </div>
+
+        <div class="bg-brand-cream rounded-3xl p-7 border border-stone-200/60">
+          <h3 class="font-display text-xl font-bold text-brand-dark mb-2">Beginner-Friendly Longevity</h3>
+          <p class="text-stone-600 text-sm leading-relaxed">
+            Easy to set up with no gardening expertise required, helping indoor plants stay healthy over the long term.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PRODUCT & SIZES SECTION ==================== -->
+  <section id="product-page" class="py-16 lg:py-24 bg-brand-cream">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-lg bg-brand-dark text-brand-peach text-xs font-bold uppercase tracking-wider mb-2">
+            Product &amp; Sizes
+          </span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-brand-dark">
+            Plant Sitter Smart Pot Models &amp; Pricing
+          </h2>
+          <p class="text-stone-600 mt-2 max-w-2xl">
+            Affordable one-time purchase across three sizes so both small desk plants and larger indoor plants get proper support.
+          </p>
+        </div>
+        <div class="text-sm font-semibold text-brand-dark bg-white px-4 py-2.5 rounded-2xl border border-stone-200 shadow-sm">
+          One-time purchase • Mini ($29) • Standard ($45) • Large ($65)
+        </div>
+      </div>
+
+      <!-- 3 Sizes: $29 Mini, $45 Standard, $65 Large -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
+        <!-- Mini $29 -->
+        <div class="bg-white rounded-3xl p-8 border border-stone-200 shadow-sm hover:shadow-xl transition flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-4">
+              <span class="px-3 py-1 rounded-full bg-brand-sky/30 text-brand-dark text-xs font-bold">Desk &amp; Small Plants</span>
+              <span class="text-xs font-semibold text-stone-400">Mini</span>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-brand-dark">Smart Pot Mini</h3>
+            <p class="text-stone-500 text-sm mt-1">Great for student rooms, desks, herbs, and small indoor plants.</p>
+
+            <div class="my-6 flex items-baseline gap-1">
+              <span class="font-display text-4xl font-extrabold text-brand-dark">$29</span>
+              <span class="text-sm text-stone-500 font-medium">/ one-time</span>
+            </div>
+
+            <ul class="space-y-3 text-sm text-stone-700 border-t border-stone-100 pt-5">
+              <li>• Built-in water reservoir + soil moisture sensor</li>
+              <li>• Automatic watering without manual guesswork</li>
+              <li>• Email only at first connection &amp; water level is low</li>
+            </ul>
+          </div>
+
+          <button type="button" onclick="openOrderModal('Smart Pot Mini', 29)" class="mt-8 w-full py-3.5 px-5 rounded-2xl bg-brand-cream hover:bg-brand-dark text-brand-dark hover:text-white border-2 border-brand-dark font-bold text-sm transition">
+            Reserve Mini — $29
+          </button>
+        </div>
+
+        <!-- Standard $45 -->
+        <div class="bg-brand-dark text-white rounded-3xl p-8 border-4 border-brand-sage shadow-xl relative flex flex-col justify-between lg:-translate-y-2">
+          <div class="absolute -top-4 right-6 bg-brand-peach text-brand-dark text-xs font-extrabold uppercase tracking-wider px-4 py-1.5 rounded-full shadow">
+            Most Popular
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-4">
+              <span class="px-3 py-1 rounded-full bg-brand-sage/30 text-brand-peach text-xs font-bold">Everyday Home &amp; Travel</span>
+              <span class="text-xs font-semibold text-brand-peach/80">Standard</span>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-white">Smart Pot Standard</h3>
+            <p class="text-stone-300 text-sm mt-1">Balanced capacity for everyday home plants and 1–2 week trips.</p>
+
+            <div class="my-6 flex items-baseline gap-1">
+              <span class="font-display text-4xl font-extrabold text-brand-peach">$45</span>
+              <span class="text-sm text-stone-300 font-medium">/ one-time</span>
+            </div>
+
+            <ul class="space-y-3 text-sm text-stone-100 border-t border-white/15 pt-5">
+              <li>• Larger built-in reservoir + moisture &amp; level sensors</li>
+              <li>• Automatic watering to prevent over/underwatering</li>
+              <li>• Email only at first connection &amp; when water level is low</li>
+            </ul>
+          </div>
+
+          <button type="button" onclick="openOrderModal('Smart Pot Standard', 45)" class="mt-8 w-full py-4 px-5 rounded-2xl bg-brand-peach hover:bg-white text-brand-dark font-extrabold text-sm shadow-lg transition">
+            Reserve Standard — $45
+          </button>
+        </div>
+
+        <!-- Large $65 -->
+        <div class="bg-white rounded-3xl p-8 border border-stone-200 shadow-sm hover:shadow-xl transition flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-4">
+              <span class="px-3 py-1 rounded-full bg-brand-peach/60 text-brand-dark text-xs font-bold">Medium &amp; Large Plants</span>
+              <span class="text-xs font-semibold text-stone-400">Large</span>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-brand-dark">Smart Pot Large</h3>
+            <p class="text-stone-500 text-sm mt-1">Designed for bigger houseplants that need extra soil and water volume.</p>
+
+            <div class="my-6 flex items-baseline gap-1">
+              <span class="font-display text-4xl font-extrabold text-brand-dark">$65</span>
+              <span class="text-sm text-stone-500 font-medium">/ one-time</span>
+            </div>
+
+            <ul class="space-y-3 text-sm text-stone-700 border-t border-stone-100 pt-5">
+              <li>• High-capacity integrated tank for longer intervals</li>
+              <li>• Solves small-pot limits for bigger indoor plants</li>
+              <li>• Email only at first connection &amp; when water level is low</li>
+            </ul>
+          </div>
+
+          <button type="button" onclick="openOrderModal('Smart Pot Large', 65)" class="mt-8 w-full py-3.5 px-5 rounded-2xl bg-brand-cream hover:bg-brand-dark text-brand-dark hover:text-white border-2 border-brand-dark font-bold text-sm transition">
+            Reserve Large — $65
+          </button>
+        </div>
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm overflow-x-auto mb-14">
+        <h3 class="font-display text-xl sm:text-2xl font-bold text-brand-dark mb-2">Comparison With Other Options</h3>
+        <p class="text-sm text-stone-500 mb-6">How Plant Sitter compares to typical smart planters and traditional self-watering pots.</p>
+
+        <table class="w-full text-left border-collapse min-w-[600px]">
+          <thead>
+            <tr class="border-b-2 border-stone-200 text-xs uppercase tracking-wider text-stone-500">
+              <th class="py-3.5 px-4">Criteria</th>
+              <th class="py-3.5 px-4 bg-brand-peach/30 text-brand-dark font-extrabold rounded-tl-xl">Plant Sitter Smart Pot</th>
+              <th class="py-3.5 px-4">Typical Smart Pots</th>
+              <th class="py-3.5 px-4">Passive Self-Watering Pots</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100 text-sm">
+            <tr>
+              <td class="py-3.5 px-4 font-semibold text-stone-800">Water Reservoir</td>
+              <td class="py-3.5 px-4 bg-brand-peach/20 font-bold text-brand-dark">Built directly into the pot</td>
+              <td class="py-3.5 px-4 text-stone-500">Often tiny (~80ml) or separate unit</td>
+              <td class="py-3.5 px-4 text-stone-500">Wick/reservoir without sensors</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-semibold text-stone-800">Size Range</td>
+              <td class="py-3.5 px-4 bg-brand-peach/20 font-bold text-brand-dark">Mini ($29), Standard ($45), Large ($65)</td>
+              <td class="py-3.5 px-4 text-stone-500">Often small pots only</td>
+              <td class="py-3.5 px-4 text-stone-500">Varies, no smart pump</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-semibold text-stone-800">Email Notifications</td>
+              <td class="py-3.5 px-4 bg-brand-peach/20 font-bold text-brand-dark rounded-bl-xl">Only first connection &amp; when water level is low</td>
+              <td class="py-3.5 px-4 text-stone-500">App/notification heavy</td>
+              <td class="py-3.5 px-4 text-stone-500">None</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+
+
+  <!-- ==================== BLOG SECTION (ANTONI, KAROLINA, MIŁOSZ) ==================== -->
+  <section id="blog" class="home-section py-16 lg:py-24 bg-white border-t border-stone-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-berry">Plant Sitter Blog</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-brand-dark mt-2">
+          Guides by Antoni, Karolina &amp; Miłosz
+        </h2>
+        <p class="text-stone-600 mt-2 text-base">
+          Practical tips on choosing plants, balanced soil moisture, and keeping plants healthy away from home.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Article 2: Karolina -->
+        <article class="bg-brand-cream rounded-3xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col justify-between">
+          <div>
+            <div class="bg-brand-sage text-brand-dark p-6 flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-white text-brand-dark text-xs font-extrabold">Article 01</span>
+              <span class="text-xs font-semibold text-brand-dark">By Karolina</span>
+            </div>
+            <div class="p-6">
+              <h3 class="font-display text-xl font-bold text-brand-dark mb-3">
+                Is Your Plant Thirsty, or Are You Loving It Too Much?
+              </h3>
+              <p class="text-sm text-stone-600 leading-relaxed">
+                An easy guide to recognising overwatering, understanding your plant's needs, and using soil moisture information.
+              </p>
+            </div>
+          </div>
+          <div class="px-6 pb-6">
+            <button type="button" onclick="openArticleModal(0)" class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-brand-dark text-brand-dark hover:text-white border border-stone-300 font-bold text-sm transition">
+              Read Full Article
+            </button>
+          </div>
+        </article>
+
+        <!-- Article 3: Miłosz -->
+        <article class="bg-brand-cream rounded-3xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col justify-between">
+          <div>
+            <div class="bg-brand-peach text-brand-dark p-6 flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-brand-dark text-brand-peach text-xs font-extrabold">Article 02</span>
+              <span class="text-xs font-semibold text-brand-dark">By Miłosz</span>
+            </div>
+            <div class="p-6">
+              <h3 class="font-display text-xl font-bold text-brand-dark mb-3">
+                How to Keep Houseplants Thriving During a 2-Week Vacation
+              </h3>
+              <p class="text-sm text-stone-600 leading-relaxed">
+                How a built-in water reservoir and a low-water email reminder can make travelling easier for plant owners.
+              </p>
+            </div>
+          </div>
+          <div class="px-6 pb-6">
+            <button type="button" onclick="openArticleModal(1)" class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-brand-dark text-brand-dark hover:text-white border border-stone-300 font-bold text-sm transition">
+              Read Full Article
+            </button>
+          </div>
+        </article>
+
+        <!-- Article 4: Antoni -->
+        <article class="bg-brand-cream rounded-3xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col justify-between">
+          <div>
+            <div class="bg-brand-dark text-white p-6 flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-brand-sage text-brand-dark text-xs font-extrabold">Article 03</span>
+              <span class="text-xs font-semibold text-brand-peach">By Antoni</span>
+            </div>
+            <div class="p-6">
+              <h3 class="font-display text-xl font-bold text-brand-dark mb-3">
+                How to Choose the Right Plant for Your Lifestyle
+              </h3>
+              <p class="text-sm text-stone-600 leading-relaxed">
+                A short guide to choosing houseplants based on your schedule, lighting conditions and available space.
+              </p>
+            </div>
+          </div>
+          <div class="px-6 pb-6">
+            <button type="button" onclick="openArticleModal(2)" class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-brand-dark text-brand-dark hover:text-white border border-stone-300 font-bold text-sm transition">
+              Read Full Article
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SOCIAL MEDIA & STUDENT / GDPR DISCLOSURE ==================== -->
+  <section id="social-compliance" class="home-section py-16 lg:py-24 bg-brand-cream border-t border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+
+        <!-- Social Media Accounts -->
+        <div class="lg:col-span-7 space-y-5">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-berry">Our Social Channels</span>
+          <h2 class="font-display text-3xl font-bold text-brand-dark">
+            Follow Plant Sitter Across Platforms
+          </h2>
+          <p class="text-sm sm:text-base text-stone-600">
+            Find our student project posts, short videos, and plant care tips on our official channels:
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <a href="https://www.instagram.com/plant.sitter_/ " target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl bg-white hover:bg-brand-peach/35 border border-stone-200 flex items-center justify-between transition">
+              <div>
+                <span class="block text-sm font-bold text-brand-dark">Instagram</span>
+                <span class="block text-xs text-stone-500">@plant.sitter_</span>
+              </div>
+              <span class="text-xs font-bold text-brand-berry">Open →</span>
+            </a>
+
+            <a href="https://www.tiktok.com/@plant.sitter_" target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl bg-white hover:bg-brand-peach/35 border border-stone-200 flex items-center justify-between transition">
+              <div>
+                <span class="block text-sm font-bold text-brand-dark">TikTok</span>
+                <span class="block text-xs text-stone-500">@plant.sitter_</span>
+              </div>
+              <span class="text-xs font-bold text-brand-berry">Open →</span>
+            </a>
+
+            <a href="https://www.youtube.com/channel/UCpISPtJ5L__1h3H0ZUDNnVg" target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl bg-white hover:bg-brand-peach/35 border border-stone-200 flex items-center justify-between transition">
+              <div>
+                <span class="block text-sm font-bold text-brand-dark">YouTube (Shorts)</span>
+                <span class="block text-xs text-stone-500">Plant Sitter Channel</span>
+              </div>
+              <span class="text-xs font-bold text-brand-berry">Open →</span>
+            </a>
+
+            <a href="https://www.reddit.com/user/Smart-Plant-Sitter/ " target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl bg-white hover:bg-brand-peach/35 border border-stone-200 flex items-center justify-between transition">
+              <div>
+                <span class="block text-sm font-bold text-brand-dark">Reddit</span>
+                <span class="block text-xs text-stone-500">u/Smart-Plant-Sitter</span>
+              </div>
+              <span class="text-xs font-bold text-brand-berry">Open →</span>
+            </a>
+
+            <a href="https://www.facebook.com/profile.php?fb_profile_edit_entry_point=%7B%22click_point%22%3A%22edit_profile_button%22%2C%22feature%22%3A%22profile_header%22%7D&id=61596683039528&sk=about" target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl bg-white hover:bg-brand-peach/35 border border-stone-200 flex items-center justify-between transition">
+              <div>
+                <span class="block text-sm font-bold text-brand-dark">Facebook</span>
+                <span class="block text-xs text-stone-500">Plant Sitter Page</span>
+              </div>
+              <span class="text-xs font-bold text-brand-berry">Open →</span>
+            </a>
+
+            <a href="https://www.linkedin.com/in/smart-pot-aabb7a448/  " target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl bg-white hover:bg-brand-peach/35 border border-stone-200 flex items-center justify-between transition">
+              <div>
+                <span class="block text-sm font-bold text-brand-dark">LinkedIn</span>
+                <span class="block text-xs text-stone-500">Smart Pot</span>
+              </div>
+              <span class="text-xs font-bold text-brand-berry">Open →</span>
+            </a>
+
+            <a href="https://pin.it/6KqCmZ2Dx" target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl bg-white hover:bg-brand-peach/35 border border-stone-200 flex items-center justify-between transition">
+              <div>
+                <span class="block text-sm font-bold text-brand-dark">Pinterest</span>
+                <span class="block text-xs text-stone-500">PlantSitter</span>
+              </div>
+              <span class="text-xs font-bold text-brand-berry">Open →</span>
+            </a>
+
+            <a href="https://x.com/plant_sitter_ " target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl bg-white hover:bg-brand-peach/35 border border-stone-200 flex items-center justify-between transition">
+              <div>
+                <span class="block text-sm font-bold text-brand-dark">X</span>
+                <span class="block text-xs text-stone-500">Plant Sitter</span>
+              </div>
+              <span class="text-xs font-bold text-brand-berry">Open →</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Student Project Disclosure & GDPR Card -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-stone-200 shadow-sm space-y-4">
+          <span class="inline-block px-3 py-1 rounded-full bg-brand-berry/15 text-brand-berry text-xs font-extrabold uppercase tracking-wider">
+            Student Project &amp; GDPR Notice
+          </span>
+          <h3 class="font-display text-2xl font-bold text-brand-dark">Project Disclosure &amp; Privacy</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">
+            <strong>Student Project Disclosure:</strong> Plant Sitter is a university student project created for the <em>Digital Marketing and Social Media</em> course (Winter 2026/2027) by Antoni Wątroba, Karolina Gorzawska, and Miłosz Buczek.
+          </p>
+          <p class="text-sm text-stone-600 leading-relaxed">
+            <strong>GDPR &amp; Cookies:</strong>THIS IS JUST A STUDENT PROJECT. WHATEVER YOU WILL TYPE HERE WILL NOT BE SAVED AND STORED ANYWHERE. Forms only show a local demo confirmation and never store personal data; only aggregate page-view statistics may be tracked to see how many people visited the page.
+          </p>
+          <div class="pt-2">
+            <button type="button" onclick="openModal('gdpr-modal')" class="px-4 py-2.5 rounded-xl bg-brand-cream hover:bg-brand-peach/40 border border-stone-300 text-xs font-bold text-brand-dark transition">
+              Manage Cookie &amp; Privacy Settings
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-brand-dark text-stone-200 pt-12 pb-28 sm:pb-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-white/15">
+        <div>
+          <div class="font-logo font-extrabold text-xl text-white tracking-tight">PLANT SITTER</div>
+          <p class="text-xs sm:text-sm text-brand-peach mt-1">Smart tools for worry-free plant care. • Your plants' personal assistant</p>
+        </div>
+        <div class="flex flex-wrap gap-4 text-xs sm:text-sm font-semibold">
+          <a href="#home" onclick="switchView('all')" class="hover:text-brand-peach transition">Home</a>
+          <a href="#product-page" onclick="switchView('product')" class="hover:text-brand-peach transition">Product &amp; Sizes</a>
+          <a href="#blog" onclick="switchView('all')" class="hover:text-brand-peach transition">Blog</a>
+          <a href="#social-compliance" onclick="switchView('all')" class="hover:text-brand-peach transition">Social &amp; GDPR</a>
+        </div>
+      </div>
+
+      <div class="pt-6 text-xs text-stone-300 space-y-2 leading-relaxed">
+        <p>
+          <strong>Student Project Notice:</strong> Created for Digital Marketing &amp; Social Media (Winter 2026/2027) by Antoni Wątroba, Karolina Gorzawska, and Miłosz Buczek.
+        </p>
+        <p>
+          <strong>GDPR Notice:</strong> THIS IS JUST A STUDENT PROJECT. WHATEVER YOU WILL TYPE HERE WILL NOT BE SAVED AND STORED ANYWHERE. Forms only show a local demo confirmation and never store personal data; only aggregate page-view statistics may be tracked to see how many people visited the page.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== COOKIE CONSENT BANNER ==================== -->
+  <div id="cookie-banner" class="fixed bottom-0 inset-x-0 z-50 p-4 pointer-events-none">
+    <div class="max-w-5xl mx-auto bg-white border-2 border-brand-dark rounded-3xl p-5 sm:p-6 shadow-2xl pointer-events-auto flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h3 class="font-display text-sm sm:text-base font-bold text-brand-dark">Cookie &amp; GDPR Consent</h3>
+        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+          This student project website uses essential storage for functionality and optional analytics cookies to evaluate campaign performance.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end shrink-0">
+        <button type="button" onclick="openModal('gdpr-modal')" class="px-3.5 py-2.5 rounded-xl bg-brand-cream hover:bg-brand-peach/40 border border-stone-300 text-brand-dark text-xs font-bold transition">
+          Settings
+        </button>
+        <button type="button" onclick="setCookieConsent('essential')" class="px-4 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold transition">
+          Essential Only
+        </button>
+        <button type="button" onclick="setCookieConsent('all')" class="px-5 py-2.5 rounded-xl bg-brand-dark hover:bg-brand-berry text-white text-xs font-bold shadow transition">
+          Accept All
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL: FULL BLOG ARTICLE ==================== -->
+  <div id="blog-modal" class="hidden fixed inset-0 z-[70] bg-stone-900/75 backdrop-blur-sm items-center justify-center p-2 sm:p-5"
+       role="dialog" aria-modal="true" aria-labelledby="blog-modal-title"
+       onclick="if (event.target === this) closeModal('blog-modal')">
+    <div class="bg-white rounded-2xl sm:rounded-3xl w-full max-w-4xl max-h-[94vh] shadow-2xl relative flex flex-col overflow-hidden">
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-stone-200 px-5 sm:px-8 py-4 flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-berry">Plant Sitter Blog</span>
+          <p id="blog-modal-author" class="text-xs sm:text-sm text-stone-500 mt-1"></p>
+        </div>
+        <button type="button" onclick="closeModal('blog-modal')"
+          class="shrink-0 w-10 h-10 rounded-full bg-stone-100 hover:bg-brand-peach text-stone-700 font-bold flex items-center justify-center transition"
+          aria-label="Close article">✕</button>
+      </div>
+      <div class="overflow-y-auto overscroll-contain px-5 sm:px-8 py-6 sm:py-8">
+        <h2 id="blog-modal-title" class="font-display text-2xl sm:text-4xl font-bold text-brand-dark leading-tight mb-6"></h2>
+        <div id="blog-modal-images" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-7"></div>
+        <div id="blog-modal-body" class="blog-article-content max-w-none text-stone-700"></div>
+        <div class="mt-8 pt-5 border-t border-stone-200 flex justify-end">
+          <button type="button" onclick="closeModal('blog-modal')"
+            class="px-6 py-3 rounded-xl bg-brand-dark hover:bg-brand-berry text-white font-bold text-sm transition">
+            Close Article
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ORDER / RESERVATION ==================== -->
+  <div id="order-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative border border-stone-200">
+      <button type="button" onclick="closeModal('order-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold flex items-center justify-center" aria-label="Close reservation modal">
+        ✕
+      </button>
+
+      <span class="inline-block px-3 py-1 rounded-full bg-brand-peach/60 text-brand-dark text-xs font-extrabold uppercase tracking-wider mb-2">
+        Pre-Order Reservation
+      </span>
+      <h3 id="order-modal-title" class="font-display text-2xl font-bold text-brand-dark">Smart Pot Standard</h3>
+      <p class="text-xs sm:text-sm text-stone-600 mt-1">
+        Student project reservation. Emails are sent only on first connection and when water level is low.
+      </p>
+
+      <form
+        id="modal-reservation-form"
+        name="plant-sitter-modal-reservation"
+        method="POST"
+        data-netlify="true"
+        netlify-honeypot="bot-field"
+        onsubmit="handleReservationSubmit(event, 'modal')"
+        class="space-y-4 mt-5"
+      >
+        <input type="hidden" name="form-name" value="plant-sitter-modal-reservation">
+        <p class="hidden">
+          <label>Don’t fill this out: <input name="bot-field"></label>
+        </p>
+
+        <div>
+          <label for="modal-model" class="block text-xs font-bold text-brand-dark mb-1">Model &amp; Price</label>
+          <select id="modal-model" name="model" onchange="syncModalTitle()" class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-brand-cream text-sm font-semibold text-brand-dark">
+            <option value="Smart Pot Mini ($29)" data-price="29">Smart Pot Mini — $29</option>
+            <option value="Smart Pot Standard ($45)" data-price="45" selected>Smart Pot Standard — $45</option>
+            <option value="Smart Pot Large ($65)" data-price="65">Smart Pot Large — $65</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="modal-name" class="block text-xs font-bold text-brand-dark mb-1">Your Name</label>
+          <input id="modal-name" name="name" type="text" required placeholder="Your name" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm">
+        </div>
+
+        <div>
+          <label for="modal-email" class="block text-xs font-bold text-brand-dark mb-1">Email Address</label>
+          <input id="modal-email" name="email" type="email" required placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm">
+        </div>
+
+        <div class="flex items-start gap-2 pt-1">
+          <input id="modal-gdpr" type="checkbox" required class="mt-1 w-4 h-4 accent-brand-dark rounded">
+          <label for="modal-gdpr" class="text-[11px] text-stone-600 leading-relaxed">
+            I consent to processing my reservation details for this student project under GDPR.
+          </label>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-brand-dark hover:bg-brand-berry text-white font-bold text-sm shadow-md transition">
+          Confirm Reservation (<span id="modal-price-label">$45</span>)
+        </button>
+
+        <div id="modal-form-feedback" class="hidden p-3.5 rounded-2xl bg-brand-cream border border-brand-sage text-xs text-brand-dark font-semibold"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GDPR & COOKIE SETTINGS ==================== -->
+  <div id="gdpr-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="gdpr-modal-title">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative border border-stone-200 space-y-4">
+    <button type="button" onclick="closeModal('gdpr-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold flex items-center justify-center" aria-label="Close GDPR settings modal">
+      ✕
+    </button>
+
+    <span class="inline-block px-3 py-1 rounded-full bg-brand-sky/30 text-brand-dark text-xs font-extrabold uppercase tracking-wider">
+      GDPR &amp; Student Project Disclosure
+    </span>
+    <h3 id="gdpr-modal-title" class="font-display text-2xl font-bold text-brand-dark">Privacy &amp; Visit Metrics</h3>
+
+    <div class="p-3.5 rounded-2xl bg-brand-peach/50 border border-brand-berry/30 text-xs font-extrabold text-brand-dark uppercase tracking-wide leading-relaxed">
+      THIS IS JUST A STUDENT PROJECT. WHATEVER YOU WILL TYPE HERE WILL NOT BE SAVED AND STORED ANYWHERE.
+    </div>
+
+    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+      Created for the Digital Marketing and Social Media student project (Winter 2026/2027) by Antoni Wątroba, Karolina Gorzawska, and Miłosz Buczek.
+    </p>
+
+    <div class="p-4 rounded-2xl bg-brand-cream border border-stone-200 space-y-2 text-xs text-stone-700">
+      <p class="font-bold text-brand-dark">Form Inputs vs. View Count</p>
+      <p class="text-stone-600 leading-relaxed">
+        Typed form fields (name, email, selected model) are never saved or sent to a database. Only overall visitor/page-view counts are measured for project evaluation.
+      </p>
+    </div>
+
+    <div class="flex justify-end pt-2">
+      <button type="button" onclick="closeModal('gdpr-modal')" class="px-5 py-2.5 rounded-xl bg-brand-dark hover:bg-brand-berry text-white text-xs font-bold transition">
+        Got It
+      </button>
+    </div>
+  </div>
+</div>
+
+  <!-- ==================== INLINE SCRIPT ==================== -->
+  <script>
+    // Optional external endpoint (e.g., Formspree URL like "https://formspree.io/f/your_id")
+    const FORMSPREE_ENDPOINT = "";
+    const STORAGE_KEY_RESERVATIONS = "plant_sitter_reservations_v1";
+    const STORAGE_KEY_CONSENT = "plant_sitter_cookie_consent_v1";
+
+    // Image fallbacks
+    function handleLogoFallback(imgEl) {
+      try {
+        imgEl.classList.add("hidden");
+        const fallback = document.getElementById("logo-svg-fallback");
+        if (fallback) fallback.classList.remove("hidden");
+      } catch (e) {
+        console.error("Logo fallback error:", e);
+      }
+    }
+
+    function handleProductPhotoFallback(imgEl) {
+      try {
+        imgEl.classList.add("hidden");
+        const fallback = document.getElementById("product-photo-fallback");
+        if (fallback) {
+          fallback.classList.remove("hidden");
+          fallback.classList.add("flex");
+        }
+      } catch (e) {
+        console.error("Product photo fallback error:", e);
+      }
+    }
+
+    // Navigation & View helpers
+    function toggleMobileMenu() {
+      const menu = document.getElementById("mobile-menu");
+      const btn = document.getElementById("mobile-menu-btn");
+      if (!menu) return;
+      const opening = menu.classList.contains("hidden");
+      menu.classList.toggle("hidden");
+      if (btn) btn.setAttribute("aria-expanded", String(opening));
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById("mobile-menu");
+      const btn = document.getElementById("mobile-menu-btn");
+      if (menu) menu.classList.add("hidden");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+
+    function switchView(mode) {
+      const homeSections = document.querySelectorAll(".home-section");
+      const banner = document.getElementById("view-banner");
+      if (mode === "product") {
+        homeSections.forEach((sec) => sec.classList.add("hidden"));
+        if (banner) banner.classList.remove("hidden");
+      } else {
+        homeSections.forEach((sec) => sec.classList.remove("hidden"));
+        if (banner) banner.classList.add("hidden");
+      }
+    }
+
+    // Smart Pot Sensor Simulator (Strictly 3 states & email rule: first connection + low water <20%)
+    function simulateFirstConnection() {
+      try {
+        document.getElementById("sim-badge").textContent = "● First Connection • Email Sent";
+        document.getElementById("sim-badge").className = "px-3 py-1 rounded-full text-xs font-bold bg-brand-sky/45 text-brand-dark";
+
+        document.getElementById("moisture-val").textContent = "62% (Calibrated)";
+        document.getElementById("moisture-bar").style.width = "62%";
+
+        document.getElementById("tank-val").textContent = "85% Full";
+        document.getElementById("tank-bar").style.width = "85%";
+        document.getElementById("tank-bar").className = "bg-brand-sky h-2.5 rounded-full transition-all duration-500";
+
+        document.getElementById("svg-water-rect").setAttribute("y", "187");
+        document.getElementById("svg-water-rect").setAttribute("height", "51");
+        document.getElementById("svg-water-drop").classList.remove("droplet-active");
+        document.getElementById("svg-water-drop").classList.add("opacity-0");
+
+        document.getElementById("email-alert-box").className = "bg-brand-sky/25 border border-brand-sky p-3.5 rounded-2xl text-xs text-brand-dark";
+        document.getElementById("email-alert-text").innerHTML = "<strong>Email Sent (First Connection):</strong> Welcome setup email sent. Routine watering will not send extra emails.";
+      } catch (e) {
+        console.error("First connection simulation error:", e);
+      }
+    }
+
+    function simulateDrySoil() {
+      try {
+        document.getElementById("sim-badge").textContent = "● Auto-Watering • No Email";
+        document.getElementById("sim-badge").className = "px-3 py-1 rounded-full text-xs font-bold bg-brand-sage/30 text-brand-dark";
+
+        document.getElementById("moisture-val").textContent = "68% (Watered Silently)";
+        document.getElementById("moisture-bar").style.width = "68%";
+
+        document.getElementById("tank-val").textContent = "65% Full";
+        document.getElementById("tank-bar").style.width = "65%";
+        document.getElementById("tank-bar").className = "bg-brand-sky h-2.5 rounded-full transition-all duration-500";
+
+        document.getElementById("svg-water-rect").setAttribute("y", "199");
+        document.getElementById("svg-water-rect").setAttribute("height", "39");
+        document.getElementById("svg-water-drop").classList.remove("opacity-0");
+        document.getElementById("svg-water-drop").classList.add("droplet-active");
+
+        document.getElementById("email-alert-box").className = "bg-brand-cream border border-stone-200 p-3.5 rounded-2xl text-xs text-brand-dark";
+        document.getElementById("email-alert-text").innerHTML = "<strong>No Email Sent:</strong> Auto-watered silently from the reservoir. Water level is 65%, so no email alert is sent.";
+      } catch (e) {
+        console.error("Dry soil simulation error:", e);
+      }
+    }
+
+    function simulateLowWater() {
+      try {
+        document.getElementById("sim-badge").textContent = "● Low Water • Email Sent";
+        document.getElementById("sim-badge").className = "px-3 py-1 rounded-full text-xs font-bold bg-brand-berry/15 text-brand-berry";
+
+        document.getElementById("moisture-val").textContent = "58% (Healthy)";
+        document.getElementById("moisture-bar").style.width = "58%";
+
+        document.getElementById("tank-val").textContent = "14% Low";
+        document.getElementById("tank-bar").style.width = "14%";
+        document.getElementById("tank-bar").className = "bg-brand-berry h-2.5 rounded-full transition-all duration-500";
+
+        document.getElementById("svg-water-rect").setAttribute("y", "228");
+        document.getElementById("svg-water-rect").setAttribute("height", "10");
+        document.getElementById("svg-water-drop").classList.remove("droplet-active");
+        document.getElementById("svg-water-drop").classList.add("opacity-0");
+
+        document.getElementById("email-alert-box").className = "bg-brand-berry/10 border border-brand-berry p-3.5 rounded-2xl text-xs text-brand-dark";
+        document.getElementById("email-alert-text").innerHTML = "<strong>Email Sent (Water level low):</strong> Reservoir is at 14%, triggering a low-water refill email alert.";
+      } catch (e) {
+        console.error("Low water simulation error:", e);
+      }
+    }
+
+    // Modal controls
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove("hidden");
+        if (id === "blog-modal") el.classList.add("flex");
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      }
+      if (id === "blog-modal") document.body.classList.remove("overflow-hidden");
+    }
+
+    function openOrderModal(modelLabel, price) {
+      const select = document.getElementById("modal-model");
+      const title = document.getElementById("order-modal-title");
+      const priceLabel = document.getElementById("modal-price-label");
+      const feedback = document.getElementById("modal-form-feedback");
+
+      if (select) {
+        for (let i = 0; i < select.options.length; i++) {
+          if (Number(select.options[i].getAttribute("data-price")) === Number(price)) {
+            select.selectedIndex = i;
+            break;
+          }
+        }
+      }
+      if (title) title.textContent = modelLabel;
+      if (priceLabel) priceLabel.textContent = "$" + price;
+      if (feedback) {
+        feedback.classList.add("hidden");
+        feedback.textContent = "";
+      }
+      openModal("order-modal");
+    }
+
+    function syncModalTitle() {
+      const select = document.getElementById("modal-model");
+      const title = document.getElementById("order-modal-title");
+      const priceLabel = document.getElementById("modal-price-label");
+      if (!select) return;
+      const opt = select.options[select.selectedIndex];
+      const price = opt.getAttribute("data-price") || "45";
+      if (title) title.textContent = opt.value.replace(/\s*\(\$\d+\)/, "");
+      if (priceLabel) priceLabel.textContent = "$" + price;
+    }
+
+    // Reservations storage + CSV + optional Formspree hook
+    function getSavedReservations() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RESERVATIONS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveReservationLocally(entry) {
+      try {
+        const list = getSavedReservations();
+        list.push(entry);
+        localStorage.setItem(STORAGE_KEY_RESERVATIONS, JSON.stringify(list));
+      } catch (e) {
+        console.warn("localStorage unavailable:", e);
+      }
+      updateReservationCounter();
+    }
+
+    function updateReservationCounter() {
+      const badge = document.getElementById("saved-count-badge");
+      if (!badge) return;
+      const count = getSavedReservations().length;
+      badge.textContent = count === 1 ? "1 entry" : `${count} entries`;
+    }
+
+    function exportReservationsCSV() {
+      const rows = getSavedReservations();
+      if (!rows.length) {
+        const fb = document.getElementById("inline-form-feedback");
+        if (fb) {
+          fb.textContent = "No saved reservations in this browser yet to export.";
+          fb.classList.remove("hidden");
+        }
+        return;
+      }
+
+      const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const headers = ["Timestamp", "Name", "Email", "Model", "Note", "Source"];
+      const lines = [
+        headers.map(escapeCsv).join(","),
+        ...rows.map((r) => [r.timestamp, r.name, r.email, r.model, r.note || "", r.source || ""].map(escapeCsv).join(",")),
+      ];
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "plant-sitter-reservations.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function clearSavedReservations() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_RESERVATIONS);
+      } catch (e) {
+        console.warn("Unable to clear localStorage:", e);
+      }
+      updateReservationCounter();
+      const fb = document.getElementById("inline-form-feedback");
+      if (fb) {
+        fb.textContent = "Cleared saved reservations from this browser.";
+        fb.classList.remove("hidden");
+      }
+    }
+
+    async function handleReservationSubmit(event, source) {
+      event.preventDefault();
+      const isModal = source === "modal";
+      const nameEl = document.getElementById(isModal ? "modal-name" : "inline-name");
+      const emailEl = document.getElementById(isModal ? "modal-email" : "inline-email");
+      const modelEl = document.getElementById(isModal ? "modal-model" : "inline-model");
+      const noteEl = document.getElementById("inline-note");
+      const formEl = document.getElementById(isModal ? "modal-reservation-form" : "inline-reservation-form");
+      const feedbackEl = document.getElementById(isModal ? "modal-form-feedback" : "inline-form-feedback");
+
+      const entry = {
+        timestamp: new Date().toISOString(),
+        name: nameEl ? nameEl.value.trim() : "",
+        email: emailEl ? emailEl.value.trim() : "",
+        model: modelEl ? modelEl.value : "Smart Pot Standard ($45)",
+        note: noteEl ? noteEl.value.trim() : "",
+        source,
+      };
+
+      saveReservationLocally(entry);
+
+      if (FORMSPREE_ENDPOINT) {
+        try {
+          await fetch(FORMSPREE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(entry),
+          });
+        } catch (err) {
+          console.warn("External form endpoint request failed; kept local copy:", err);
+        }
+      }
+
+      if (feedbackEl) {
+        feedbackEl.textContent = `Saved reservation for ${entry.name} (${entry.model}) — confirmation noted for ${entry.email}.`;
+        feedbackEl.classList.remove("hidden");
+      }
+      if (formEl) formEl.reset();
+    }
+
+    // 3 Blog Articles (Antoni, Karolina, Miłosz)
+    // Image files should be placed in the same folder as index.html.
+    // Antoni: antek1.png; Karolina: karolina1.png–karolina5.png; Miłosz: milosz.jpg.
+    const blogArticles = [
+      {
+        author: "By Karolina Gorzawska • Plant Sitter Team",
+        title: "Is Your Plant Thirsty, or Are You Loving It Too Much? An easy guide to overwatering",
+        images: [],
+        paragraphs: [
+          { type: "p", text: "We’ve all been there. You bring home a beautiful new plant, find the perfect spot for it and promise yourself you’ll take great care of it. You water it regularly, check on it every day… and then, suddenly, its leaves start turning yellow, and you’re left wondering: what went wrong?" },
+          { type: "p", text: "Surprisingly, the problem might not be that your plant needs more attention. On the contrary, it could be getting too much water!" },
+          { type: "p", text: "Overwatering is one of the most common problems for indoor plants. But why is it such an issue? Plant roots need both water and oxygen. When the soil stays too wet for too long, the air spaces in it fill with water, leaving roots with less oxygen. This can make it harder for them to function properly and, in serious cases, lead to root rot." },
+          { type: "h3", text: "How can you tell if you're overwatering?" },
+          { type: "p", text: "Plants can't tell us what's wrong, but they do give us clues. Here are some signs worth looking out for:" },
+          { type: "h4", text: "1. Yellowing leaves" },
+          { type: "p", text: "If your plant's leaves are turning yellow, especially the older ones, overwatering could be the reason. When roots struggle in waterlogged soil, they may have difficulty taking up the nutrients the plant needs. However, yellow leaves can also be caused by other factors, such as poor lighting or natural aging, so check the soil before changing your watering routine." },
+          { type: "image", src: "karolina1.png", alt: "Yellowing leaves", caption: "" },
+          { type: "link", label: "View the yellowing-leaves example on Reddit", url: "https://www.reddit.com/r/pothos/comments/1t4wjhk/yellowing_leaves/" },
+          { type: "h4", text: "2. Drooping or wilting leaves" },
+          { type: "p", text: "This one can be confusing! We often assume a drooping plant is thirsty, but overwatering can cause a similar appearance. When roots are damaged, they may struggle to absorb water, even when the soil is wet. Before reaching for your watering can, feel the soil first." },
+          { type: "image", src: "karolina2.png", alt: "Drooping or wilting leaves", caption: "" },
+          { type: "link", label: "View the drooping-plant example on Reddit", url: "https://www.reddit.com/r/IndoorGarden/comments/1svj0ll/my_plant_is_dying_and_idk_what_to_do_helpp/" },
+          { type: "h4", text: "3. Soft or mushy stems" },
+          { type: "p", text: "Healthy stems are usually firm. If the base of a stem starts to feel soft, dark, or mushy, it may be a sign of tissue damage or rot. This can happen when excess moisture has been affecting the plant for a while, so it's worth checking the roots and drainage." },
+          { type: "image", src: "karolina3.png", alt: "Soft or mushy plant stem", caption: "" },
+          { type: "link", label: "View the soft-stem example on Reddit", url: "https://www.reddit.com/r/plantclinic/comments/dzkuke/this_is_the_second_stem_that_has_gone_mushy_at/" },
+          { type: "h4", text: "4. Mould or a constantly damp soil surface" },
+          { type: "p", text: "A little white, fuzzy growth on the soil can appear when the surface stays damp, and conditions encourage mould. It doesn't automatically mean your plant is in danger, but it can be a useful reminder to review how often you're watering and whether the pot drains properly." },
+          { type: "image", src: "karolina4.png", alt: "Mould growing on soil", caption: "" },
+          { type: "link", label: "View the mould-on-soil example on Reddit", url: "https://www.reddit.com/r/plantclinic/comments/xjnyxj/white_fuzzy_mold_growing_on_top_of_soil/" },
+          { type: "h4", text: "5. A stinky smell" },
+          { type: "p", text: "Healthy potting soil usually smells earthy. If it starts to smell sour or unpleasant, the soil may have been staying wet for too long. Poor drainage and decaying roots can sometimes cause this. Check that excess water can drain out the bottom of the pot." },
+          { type: "image", src: "karolina5.png", alt: "Plant with soil that may have an unpleasant smell", caption: "" },
+          { type: "link", label: "View the unpleasant-soil-smell example on Reddit", url: "https://www.reddit.com/r/plantclinic/comments/x6ccul/potted_plant_soil_stinks_up_a_room_smells_like/" },
+          { type: "h3", text: "So, how do you avoid overwatering?" },
+          { type: "p", text: "The secret isn't simply to water less. It's to understand what your plant actually needs." },
+          { type: "p", text: "Different plants have different watering needs. A tropical plant may prefer consistently moist soil, while a cactus or succulent usually needs the soil to dry out between waterings. Light, temperature, pot size, and soil type also affect how quickly moisture evaporates." },
+          { type: "p", text: "That's why watering every Monday, for example, isn't always the best approach. Your plant's needs can change with the seasons and its surroundings." },
+          { type: "p", text: "A simple habit that helps is checking the soil before watering. For many houseplants, feeling the top few centimeters of soil can indicate whether it's time to water. Just remember that some plants need the soil to dry out more deeply than others." },
+          { type: "h3", text: "A little help from smart plant care" },
+          { type: "p", text: "This is where moisture sensors can make plant care easier. Instead of relying only on a fixed watering schedule, a moisture sensor helps you keep track of how much water is in the soil." },
+          { type: "p", text: "The idea behind The Plant Sitter is simple: monitor soil moisture and send an email notification when your plant needs attention. This can help you make more informed watering decisions and avoid watering just because it's part of your routine." },
+          { type: "p", text: "Of course, a moisture sensor isn't a replacement for understanding your plant. Different plants have different needs, and a sensor can't identify every possible plant problem. But it can give you one more useful piece of information when deciding whether it's time to reach for the watering can." },
+          { type: "p", text: "At the end of the day, good plant care isn't about watering more often. It's about paying attention, understanding what your plant needs and knowing when to give it a little space." },
+          { type: "p", text: "Because sometimes, the best way to care for your plants is knowing when not to water them." },
+          { type: "note", text: "The Plant Sitter is a fictional product concept developed as part of a Digital Marketing and Social Media student project." }
+        ],
+      },
+      {
+        author: "By Miłosz Buczek • Plant Sitter Team",
+        title: "How to Keep Houseplants Thriving During a 2-Week Vacation",
+        images: [
+          { src: "milosz.jpg", alt: "Houseplant in an indoor living space", caption: "" }
+        ],
+        paragraphs: [
+          { type: "p", text: "Leaving home for two weeks usually comes with the same pre-trip checklist: pack your bags, lock the doors, and figure out who's going to keep your plants alive. If you only own cacti or succulents, you're fine. For the rest of us with leafy, high-maintenance plants, it's a different story." },
+          { type: "p", text: "Don't get me wrong—I love having plants around. Taking five minutes to water them is usually a nice break from a chaotic day. Until it isn't. When work and life pile up, watering stops feeling like a relaxing ritual and turns into just another chore you forgot to do." },
+          { type: "p", text: "I learned that the hard way. I came back from a trip a while ago, walked into my apartment, and found one of my favourite plants completely dried out." },
+          { type: "p", text: "And no, it wasn't just shedding leaves for the winter." },
+          { type: "p", text: "After that, I started wondering why I was still guessing when to water my plants when pretty much everything else in my apartment is automated. A few friends and I decided to actually do something about it, so we built SmartPot." },
+          { type: "p", text: "It's a pretty straightforward setup. You fill up the water tank whenever you have a spare minute, and the pot handles the rest—slowly feeding water straight to the soil as the plant needs it. And if life gets completely out of hand and you forget to refill the tank, it just sends you an email to remind you." },
+          { type: "p", text: "Honestly, it's been a game-changer for traveling. You just top off the water before you lock the front door, go enjoy your two weeks away, and actually come back to green leaves instead of a plant graveyard." },
+          { type: "p", text: "Plants are supposed to make your home feel calmer, not give you another thing to stress about. Letting a smart pot handle the watering just lets you enjoy having them around." },
+          { type: "p", text: "What's the longest you've left your plants alone?" }
+        ],
+      },
+      {
+        author: "By Antoni Wątroba • Plant Sitter Team",
+        title: "How to Choose the Right Plant for Your Lifestyle",
+        images: [
+          { src: "antek1.png", alt: "Houseplants in a home", caption: "" }
+        ],
+        paragraphs: [
+          { type: "p", text: "Bringing a new plant into your home is always exciting. A beautiful Monstera, a small succulent or a collection of colourful tropical plants can completely change the atmosphere of a room. However, before choosing a plant simply because it looks attractive, it is worth considering one important question: does it fit your lifestyle?" },
+          { type: "p", text: "Not every plant has the same needs. Some require regular attention, while others can handle a little neglect. Choosing the right one can make the difference between a thriving indoor garden and a collection of struggling leaves." },
+          { type: "h3", text: "1. How much time can you dedicate to plant care?" },
+          { type: "p", text: "The first thing to consider is how much time you can realistically spend looking after your plants. If you have a busy schedule, travel frequently or simply tend to forget daily tasks, low-maintenance plants might be the best option." },
+          { type: "p", text: "Some popular choices include Snake Plants, ZZ Plants and Pothos. They are generally resilient and suitable for people who are still learning how to care for houseplants. If you enjoy gardening and have more time available, you might prefer plants that require more regular attention." },
+          { type: "h3", text: "2. Understand the lighting conditions in your home" },
+          { type: "p", text: "Light is one of the most important factors affecting plant growth. Before buying a plant, take a look at the rooms in which you would like to place it." },
+          { type: "p", text: "Bright indirect light is suitable for many popular houseplants, including Monstera and Pothos. Succulents and cacti generally appreciate brighter conditions, while certain plants, such as Snake Plants and ZZ Plants, can tolerate lower-light areas. Remember that even low-light tolerant plants still need some natural or artificial light." },
+          { type: "h3", text: "3. Consider how much space you have" },
+          { type: "p", text: "Not every plant is suitable for every room. Some species can grow quite large, while others remain compact and fit perfectly on a desk or shelf." },
+          { type: "p", text: "Before making a purchase, think about the available floor and shelf space, how big the plant may eventually become, and whether it has enough room to grow. A small apartment does not mean you cannot enjoy having plants. Smaller varieties and hanging plants can help you create a green space without overcrowding your home." },
+          { type: "h3", text: "4. How often are you away from home?" },
+          { type: "p", text: "Your daily routine matters just as much as your living conditions. If you regularly travel for work, spend weekends away or go on longer holidays, consider plants that can tolerate less frequent watering." },
+          { type: "p", text: "However, this does not mean that you should completely forget about them. Every plant has individual watering requirements, and planning ahead before leaving home can help prevent problems while you are away." },
+          { type: "h3", text: "5. Start small and learn as you go" },
+          { type: "p", text: "One of the most common mistakes beginners make is buying too many plants at once. It is easy to get carried away when visiting a garden centre, but starting with just one or two plants is often a better idea." },
+          { type: "p", text: "This gives you time to understand their needs, observe how they respond to their environment and develop a regular care routine. Once you become more confident, you can gradually expand your indoor garden." },
+          { type: "h3", text: "A little help can make plant care easier" },
+          { type: "p", text: "Choosing a plant that matches your lifestyle is the first step towards building a healthy indoor garden. The next step is understanding what your plants need and keeping track of their condition." },
+          { type: "p", text: "Simple habits, such as checking soil moisture and monitoring watering frequency, can make a big difference. Smart solutions, such as the Plant Sitter Smart Pot, can also help by monitoring soil moisture and automatically watering your plant when needed." },
+          { type: "p", text: "After all, plants should make your home feel more comfortable, not give you another reason to worry." },
+          { type: "p", text: "What type of plant best matches your lifestyle?" }
+        ],
+      },
+    ];
+
+    function openArticleModal(index) {
+      const art = blogArticles[index];
+      if (!art) return;
+
+      const authorEl = document.getElementById("blog-modal-author");
+      const titleEl = document.getElementById("blog-modal-title");
+      const bodyEl = document.getElementById("blog-modal-body");
+      const imagesEl = document.getElementById("blog-modal-images");
+      if (!authorEl || !titleEl || !bodyEl || !imagesEl) return;
+
+      authorEl.textContent = art.author;
+      titleEl.textContent = art.title;
+      bodyEl.replaceChildren();
+      imagesEl.replaceChildren();
+      imagesEl.className = "grid grid-cols-1 gap-4 mb-7";
+
+      (art.images || []).forEach((photo) => {
+        const figure = document.createElement("figure");
+        figure.className = "blog-article-image-wrap";
+
+        const img = document.createElement("img");
+        img.src = photo.src;
+        img.alt = photo.alt || "";
+        img.className = "blog-article-image";
+        img.onerror = () => figure.remove();
+        figure.appendChild(img);
+
+        if (photo.caption) {
+          const caption = document.createElement("figcaption");
+          caption.textContent = photo.caption;
+          figure.appendChild(caption);
+        }
+        imagesEl.appendChild(figure);
+      });
+
+      art.paragraphs.forEach((item) => {
+        let element;
+        if (item.type === "h3" || item.type === "h4") {
+          element = document.createElement(item.type);
+          element.textContent = item.text;
+        } else if (item.type === "image") {
+          element = document.createElement("figure");
+          element.className = "blog-inline-image-wrap";
+          const img = document.createElement("img");
+          img.src = item.src;
+          img.alt = item.alt || "";
+          img.className = "blog-inline-image";
+          img.onerror = () => element.remove();
+          element.appendChild(img);
+          if (item.caption) {
+            const caption = document.createElement("figcaption");
+            caption.textContent = item.caption;
+            element.appendChild(caption);
+          }
+        } else if (item.type === "link") {
+          element = document.createElement("p");
+          element.className = "photo-source";
+          const link = document.createElement("a");
+          link.href = item.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "photo-source-link";
+          link.textContent = "↗ Photo source";
+          link.setAttribute("aria-label", `Photo source: ${item.label}`);
+          element.appendChild(link);
+        } else if (item.type === "note") {
+          element = document.createElement("div");
+          element.className = "article-note";
+          element.textContent = item.text;
+        } else {
+          element = document.createElement("p");
+          element.textContent = item.text;
+        }
+        bodyEl.appendChild(element);
+      });
+
+      openModal("blog-modal");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    // Restore page scrolling after closing any modal.
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        const articleModal = document.getElementById("blog-modal");
+        if (articleModal && !articleModal.classList.contains("hidden")) {
+          closeModal("blog-modal");
+        }
+      }
+    });
+
+    // GDPR / Cookie Banner
+    function setCookieConsent(level) {
+      try {
+        localStorage.setItem(STORAGE_KEY_CONSENT, JSON.stringify({ level, updatedAt: new Date().toISOString() }));
+      } catch (e) {
+        console.warn("Consent storage unavailable:", e);
+      }
+      const banner = document.getElementById("cookie-banner");
+      if (banner) banner.classList.add("hidden");
+    }
+
+    function saveCustomGdpr() {
+      const analyticsChecked = document.getElementById("gdpr-analytics-toggle")?.checked ?? true;
+      setCookieConsent(analyticsChecked ? "all" : "essential");
+      closeModal("gdpr-modal");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      updateReservationCounter();
+      try {
+        const savedConsent = localStorage.getItem(STORAGE_KEY_CONSENT);
+        if (savedConsent) {
+          const banner = document.getElementById("cookie-banner");
+          if (banner) banner.classList.add("hidden");
+        }
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    });
+  </script>
+</body>
+</html>
